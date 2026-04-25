@@ -1,0 +1,4 @@
+.DS_Store
+node_modules/
+com.matthewgeng.customplugins.sdPlugin/bin/
+com.matthewgeng.customplugins.sdPlugin/logs/

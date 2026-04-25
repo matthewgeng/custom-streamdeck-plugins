@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<title>Focus App Settings</title>
+		<meta charset="utf-8" />
+		<style>
+			* { box-sizing: border-box; margin: 0; padding: 0; }
+
+			body {
+				font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+				font-size: 13px;
+				color: #efefef;
+				background: transparent;
+				padding: 8px 0;
+			}
+
+			.sdpi-item {
+				display: flex;
+				align-items: center;
+				min-height: 32px;
+				padding: 4px 8px;
+				gap: 8px;
+			}
+
+			.sdpi-item-label {
+				flex: 0 0 90px;
+				color: #9f9f9f;
+				font-size: 11px;
+				text-align: right;
+			}
+
+			select {
+				flex: 1;
+				background: #1a1a1a;
+				color: #efefef;
+				border: 1px solid #3a3a3a;
+				border-radius: 4px;
+				padding: 4px 28px 4px 8px;
+				font-size: 12px;
+				cursor: pointer;
+				appearance: none;
+				background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path d='M1 1l5 5 5-5' stroke='%23999' stroke-width='1.5' fill='none' stroke-linecap='round'/></svg>");
+				background-repeat: no-repeat;
+				background-position: right 8px center;
+			}
+
+			select:focus { outline: none; border-color: #4a9eff; }
+		</style>
+	</head>
+	<body>
+		<div class="sdpi-item">
+			<div class="sdpi-item-label">Application</div>
+			<select id="appName">
+				<option value="">Loading…</option>
+			</select>
+		</div>
+
+		<script>
+			let ws, piUUID, currentAppName = "";
+
+			function connectElgatoStreamDeckSocket(port, pluginUUID, registerEvent, info, actionInfo) {
+				const data = JSON.parse(actionInfo);
+				piUUID = pluginUUID; // used as context for ALL messages sent from the PI
+				currentAppName = data.payload?.settings?.appName ?? "";
+
+				ws = new WebSocket("ws://127.0.0.1:" + port);
+
+				ws.onopen = () => {
+					// Register this property inspector with Stream Deck.
+					ws.send(JSON.stringify({ event: registerEvent, uuid: pluginUUID }));
+
+					// Ask the plugin backend for the installed app list.
+					// sendToPlugin requires the PI's own session UUID, not the action context.
+					ws.send(JSON.stringify({
+						event: "sendToPlugin",
+						action: data.action,
+						context: piUUID,
+						payload: { event: "getApplications" },
+					}));
+				};
+
+				ws.onmessage = (e) => {
+					const msg = JSON.parse(e.data);
+
+					if (msg.event === "sendToPropertyInspector" && Array.isArray(msg.payload?.apps)) {
+						populateSelect(msg.payload.apps);
+					}
+
+					if (msg.event === "didReceiveSettings") {
+						currentAppName = msg.payload.settings.appName ?? "";
+						document.getElementById("appName").value = currentAppName;
+					}
+				};
+			}
+
+			function populateSelect(apps) {
+				// Keep the current value in the list even if the scan missed it
+				// (e.g. app lives in a non-standard directory).
+				if (currentAppName && !apps.includes(currentAppName)) {
+					apps = [currentAppName, ...apps];
+				}
+
+				const sel = document.getElementById("appName");
+				sel.innerHTML = '<option value="">— Select an application —</option>';
+
+				apps.forEach(app => {
+					const opt = document.createElement("option");
+					opt.value = app;
+					opt.textContent = app;
+					if (app === currentAppName) opt.selected = true;
+					sel.appendChild(opt);
+				});
+			}
+
+			document.getElementById("appName").addEventListener("change", (e) => {
+				currentAppName = e.target.value;
+				if (ws?.readyState === WebSocket.OPEN) {
+					ws.send(JSON.stringify({
+						event: "setSettings",
+						context: piUUID,
+						payload: { appName: currentAppName },
+					}));
+				}
+			});
+		</script>
+	</body>
+</html>

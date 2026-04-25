@@ -1,0 +1,55 @@
+{
+    "Name": "Ableton Tools",
+    "Version": "1.0.0",
+    "Author": "Matthew Geng",
+    "Actions": [
+        {
+            "Name": "Ableton Record",
+            "UUID": "com.matthewgeng.customplugins.record",
+            "Icon": "imgs/actions/record/icon",
+            "Tooltip": "Focus Ableton Live and toggle global recording (F9).",
+            "Controllers": ["Keypad"],
+            "States": [
+                {
+                    "Image": "imgs/actions/record/key-off"
+                },
+                {
+                    "Image": "imgs/actions/record/key-on"
+                }
+            ]
+        },
+        {
+            "Name": "Focus App",
+            "UUID": "com.matthewgeng.customplugins.focus-app",
+            "Icon": "imgs/actions/focus-app/icon",
+            "Tooltip": "Bring any running application to the front.",
+            "PropertyInspectorPath": "ui/focus-app.html",
+            "Controllers": ["Keypad"],
+            "States": [
+                {
+                    "Image": "imgs/actions/focus-app/key"
+                }
+            ]
+        }
+    ],
+    "Category": "Custom Tools",
+    "CategoryIcon": "imgs/plugin/category-icon",
+    "CodePath": "bin/plugin.js",
+    "Description": "Control Ableton Live from your Stream Deck. Focus Ableton and toggle global recording with a single button press.",
+    "Icon": "imgs/plugin/marketplace",
+    "SDKVersion": 3,
+    "Software": {
+        "MinimumVersion": "6.9"
+    },
+    "OS": [
+        {
+            "Platform": "mac",
+            "MinimumVersion": "12"
+        }
+    ],
+    "Nodejs": {
+        "Version": "20",
+        "Debug": "enabled"
+    },
+    "UUID": "com.matthewgeng.customplugins"
+}
